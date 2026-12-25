@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Provider – Lead Generation & Automatic Distribution System
 
-## Getting Started
+A full-stack Lead Distribution & Real-Time Provider Dashboard built with *Next.js (App Router), **PostgreSQL, and **Prisma ORM*.
 
-First, run the development server:
+## Links
+- *Live Demo URL:* (Paste your Vercel URL after deploy)
+- *GitHub Repository:* (Paste your GitHub URL after push)
+- *Admin Test Tools Passkey:* admin123
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Database Setup & Local Installation
+1. Clone the repository & run npm install
+2. Add DATABASE_URL, WEBHOOK_SECRET, and ADMIN_TEST_KEY in .env
+3. Run npx prisma db push
+4. Run npm run dev
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## API Endpoints
+- GET /api/leads: Fetches providers, quotas, allocated leads, and pending leads.
+- POST /api/leads: Validates enquiry, blocks duplicate (mobileNumber, serviceType), and atomically distributes lead to 3 providers.
+- GET /api/events: Server-Sent Events (SSE) stream for zero-refresh dashboard updates.
+- POST /api/subscribe: Creates a pending subscription payment event.
+- POST /api/webhook/payment-success: Verifies x-webhook-signature, prevents duplicate webhook execution, and resets quota to 10.
+- POST /api/retry: Retries failed email notifications (FAILED -> SENT).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Architecture & Concurrency
+- *Database Integrity*: Composite unique constraints @@unique([mobileNumber, serviceType]) and @@unique([leadId, providerId]) prevent duplicate leads/assignments even under simultaneous requests.
+- *Atomic Transactions*: Lead creation, rotation index updates (RotationState), quota increments, and allocation creation run inside a single prisma.$transaction().
+- *Webhook Security*: Validates x-webhook-signature against WEBHOOK_SECRET and uses unique eventId tracking for idempotency.
+-

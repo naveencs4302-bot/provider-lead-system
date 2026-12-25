@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Provider {
+  id             Int              @id @default(autoincrement())
+  name           String           @unique
+  services       String[]
+  monthlyQuota   Int              @default(10)
+  usedQuota      Int              @default(0)
+  isActive       Boolean          @default(true)
+  subscription   String           @default("ACTIVE")
+  allocations    LeadAllocation[]
+  payments       PaymentEvent[]
+}
+
+model Lead {
+  id            Int              @id @default(autoincrement())
+  customerName  String
+  mobileNumber  String
+  city          String
+  serviceType   String
+  description   String
+  status        String           @default("ALLOCATED")
+  pendingReason String?
+  createdAt     DateTime         @default(now())
+  allocations   LeadAllocation[]
+
+  @@unique([mobileNumber, serviceType])
+}
+
+model LeadAllocation {
+  id                 Int      @id @default(autoincrement())
+  leadId             Int
+  providerId         Int
+  notificationStatus String   @default("SENT")
+  createdAt          DateTime @default(now())
+
+  lead     Lead     @relation(fields: [leadId], references: [id])
+  provider Provider @relation(fields: [providerId], references: [id])
+
+  @@unique([leadId, providerId])
+}
+
+model RotationState {
+  serviceType String @id
+  lastIndex   Int    @default(-1)
+}
+
+model PaymentEvent {
+  id            Int      @id @default(autoincrement())
+  eventId       String   @unique
+  providerId    Int
+  status        String
+  amount        Int      @default(999)
+  createdAt     DateTime @default(now())
+
+  provider Provider @relation(fields: [providerId], references: [id])
+}
