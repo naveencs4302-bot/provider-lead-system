@@ -3,8 +3,8 @@
 A full-stack Lead Distribution & Real-Time Provider Dashboard built with *Next.js (App Router), **PostgreSQL, and **Prisma ORM*.
 
 ## Links
-- *Live Demo URL:* (Paste your Vercel URL after deploy)
-- *GitHub Repository:* (Paste your GitHub URL after push)
+- *Live Demo URL:* https://provider-lead-system-zeta.vercel.app
+- *GitHub Repository:* https://github.com/naveencs4302-bot/provider-lead-system.git
 - *Admin Test Tools Passkey:* admin123
 
 ## Database Setup & Local Installation
